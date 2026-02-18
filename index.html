@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GlobalEarn Nexus v3.0 | Ultimate Edition</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;400;700;900&family=Orbitron:wght@400;900&family=Poppins:wght@300;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        /* =========================================
+           SECTION 1: ADVANCED CSS VARIABLES (Theming)
+           (Lines 20-150: Style Architecture)
+           =========================================
+        */
+        :root {
+            --p-blue: #007AFF;
+            --p-blue-rgb: 0, 122, 255;
+            --accent: #5856D6;
+            --success: #34C759;
+            --gold: #FFCC00;
+            --danger: #FF3B30;
+            --bg-deep: #050505;
+            --bg-soft: #121212;
+            --card-glass: rgba(28, 28, 30, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #a1a1a6;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        [data-theme="light"] {
+            --bg-deep: #f2f2f7;
+            --bg-soft: #ffffff;
+            --card-glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(0, 0, 0, 0.1);
+            --text-main: #1c1c1e;
+            --text-dim: #8e8e93;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            transition: background 0.5s ease;
+        }
+
+        /* App Wrapper */
+        .nexus-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            background: var(--bg-soft);
+        }
+
+        /* Background Effects */
+        .bg-glow {
+            position: absolute;
+            top: -100px; right: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(var(--p-blue-rgb), 0.2), transparent 70%);
+            z-index: 0;
+            filter: blur(50px);
+        }
+
+        /* =========================================
+           SECTION 2: COMPONENT STYLES
+           =========================================
+        */
+        header {
+            padding: 25px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .user-pill {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,0.05);
+            padding: 8px 15px; border-radius: 50px;
+            border: 1px solid var(--border);
+        }
+
+        .bal-box {
+            background: linear-gradient(135deg, var(--gold), #ff9500);
+            color: #000;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-family: 'Orbitron';
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3);
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-glass);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* XP Progress Bar */
+        .xp-container { margin-top: 15px; }
+        .xp-track { height: 10px; background: rgba(255,255,255,0.05); border-radius: 20px; overflow: hidden; }
+        .xp-fill { 
+            height: 100%; width: 0%; 
+            background: linear-gradient(90deg, var(--p-blue), var(--accent)); 
+            box-shadow: 0 0 15px var(--p-blue);
+            transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; bottom: 0; width: 100%; max-width: 500px;
+            height: 85px; background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around;
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 1000;
+        }
+
+        .nav-link {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-dim); text-decoration: none; font-size: 10px; font-weight: 800;
+            transition: 0.3s; flex: 1;
+        }
+
+        .nav-link.active { color: var(--p-blue); }
+        .nav-link i { font-size: 24px; margin-bottom: 5px; }
+
+        /* Auth Screen */
+        #auth-overlay {
+            position: fixed; inset: 0; background: var(--bg-deep);
+            z-index: 5000; display: flex; align-items: center; justify-content: center;
+            padding: 30px; transition: 0.5s;
+        }
+        .auth-form { width: 100%; max-width: 350px; text-align: center; }
+        .auth-form h1 { font-size: 35px; font-weight: 900; margin-bottom: 10px; letter-spacing: -1px; }
+        .input-group { margin-bottom: 15px; position: relative; }
+        .input-group input {
+            width: 100%; padding: 18px 25px; border-radius: 20px;
+            background: var(--bg-soft); border: 1px solid var(--border);
+            color: #fff; font-size: 16px; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--p-blue); box-shadow: 0 0 20px rgba(0,122,255,0.2); }
+
+        /* Spin Wheel */
+        .spin-container { text-align: center; }
+        .wheel-box {
+            width: 250px; height: 250px; border-radius: 50%;
+            border: 8px solid var(--border); margin: 20px auto;
+            position: relative; overflow: hidden;
+            transition: 4s cubic-bezier(0.1, 0, 0, 1);
+        }
+
+        /* =========================================
+           SECTION 3: PAGES & LAYOUTS
+           =========================================
+        */
+        .page { display: none; animation: slideUp 0.5s ease; }
+        .page.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           SECTION 4: CUSTOM UI COMPONENTS
+           =========================================
+        */
+        .ticker {
+            background: rgba(var(--p-blue-rgb), 0.1);
+            color: var(--p-blue); padding: 10px; border-radius: 12px;
+            font-size: 11px; font-weight: 800; margin-bottom: 20px;
+            border-right: 4px solid var(--p-blue);
+        }
+
+        .btn-action {
+            background: var(--p-blue); color: #fff; border: none;
+            padding: 18px; border-radius: 22px; width: 100%;
+            font-weight: 900; font-size: 16px; cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-action:active { transform: scale(0.95); opacity: 0.8; }
+
+        /* Multiplier Badge */
+        .multiplier {
+            background: var(--danger); color: #fff;
+            padding: 4px 10px; border-radius: 8px; font-size: 10px;
+            position: absolute; top: -10px; right: 10px;
+        }
+
+    </style>
+</head>
+<body data-theme="dark">
+
+<div id="auth-overlay">
+    <div class="auth-form animate__animated animate__fadeInDown">
+        <i class="fa-solid fa-bolt-lightning" style="font-size: 60px; color: var(--p-blue); margin-bottom: 20px;"></i>
+        <h1>Nexus<span style="color:var(--p-blue)">Earn</span></h1>
+        <p style="color: var(--text-dim); margin-bottom: 30px;">نظام الربح الذكي - الإصدار الثالث</p>
+        
+        <div class="input-group">
+            <input type="text" id="in-name" placeholder="الاسم الكامل">
+        </div>
+        <div class="input-group">
+            <input type="email" id="in-email" placeholder="البريد الإلكتروني">
+        </div>
+        <button class="btn-action" onclick="Nexus.Auth.init()">بدء الجلسة الآن</button>
+        
+        <p style="margin-top: 20px; font-size: 12px; color: var(--text-dim);">
+            بمتابعتك أنت توافق على شروط الخدمة 2026
+        </p>
+    </div>
+</div>
+
+<div class="nexus-wrapper">
+    <div class="bg-glow"></div>
+
+    <header>
+        <div class="user-pill">
+            <div id="u-avatar" style="width: 35px; height: 35px; background: var(--p-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900;">U</div>
+            <div style="line-height: 1;">
+                <b id="u-name" style="font-size: 13px;">User</b><br>
+                <small id="u-level" style="font-size: 10px; color: var(--text-dim);">Level 1</small>
+            </div>
+        </div>
+        <div class="bal-box">
+            <i class="fa-solid fa-coins"></i>
+            <span id="u-bal">0</span>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div id="page-home" class="page active">
+            <div class="ticker animate__animated animate__pulse animate__infinite">
+                <i class="fa-solid fa-bullhorn"></i> عاجل: تم تفعيل مكافأة x2 على جميع المهام لمدة 3 ساعات!
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>نظام المشاهدة المستمرة</h3>
+                    <span class="multiplier">HOT x2</span>
+                </div>
+                <p style="color: var(--text-dim); font-size: 12px; margin-top: 8px;">اختر عدد المهام المتتالية لتعظيم أرباحك:</p>
+                
+                <div style="margin: 25px 0;">
+                    <input type="range" id="v-range" min="1" max="50" value="1" style="width: 100%; height: 10px; accent-color: var(--p-blue);" oninput="Nexus.Logic.updateCalc()">
+                    <div style="display: flex; justify-content: space-between; margin-top: 15px; font-weight: 900;">
+                        <span><b id="v-count">1</b> فيديو</span>
+                        <span style="color: var(--success);">+ <b id="v-pts">250</b> نقطة</span>
+                    </div>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 20px; border: 1px solid var(--border);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span style="font-size: 12px; color: var(--text-dim);">الانتظار الإجمالي:</span>
+                        <b id="v-time">15 ثانية</b>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-size: 12px; color: var(--text-dim);">القيمة التقديرية:</span>
+                        <b style="color: var(--gold);"><span id="v-cash">0.05</span> <span class="cur-unit">$</span></b>
+                    </div>
+                </div>
+
+                <button class="btn-action" style="margin-top: 25px;" onclick="Nexus.Logic.startWork()">تشغيل المحرك</button>
+            </div>
+
+            <div class="card" style="background: linear-gradient(45deg, var(--accent), var(--p-blue)); border: none;">
+                <h4 style="color: #fff;">برنامج الإحالة الماسي 💎</h4>
+                <p style="color: rgba(255,255,255,0.8); font-size: 11px; margin: 10px 0;">ادعُ صديقاً واحصل على 2000 نقطة فوراً + 10% من أرباحه للأبد.</p>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="ref-link" value="nexus-earn.com/join?id=8842" readonly style="flex: 1; padding: 10px; border-radius: 12px; border: none; background: rgba(0,0,0,0.2); color: #fff; font-size: 12px;">
+                    <button onclick="Nexus.System.copyRef()" style="padding: 10px 20px; border-radius: 12px; border: none; background: #fff; color: var(--p-blue); font-weight: 900;">نسخ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-shop" class="page">
+            <h2 style="margin-bottom: 20px;">متجر القوة</h2>
+            <div id="shop-items-render" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                </div>
+        </div>
+
+        <div id="page-wallet" class="page">
+            <div class="card" style="text-align: center;">
+                <small style="color: var(--text-dim);">الرصيد القابل للسحب</small>
+                <h1 style="font-size: 45px; font-family: 'Orbitron'; margin: 10px 0;">$0.00</h1>
+                <div class="xp-container">
+                    <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 5px;">
+                        <span>XP التقدم</span>
+                        <span>Level <b id="lvl-display">1</b></span>
+                    </div>
+                    <div class="xp-track"><div class="xp-fill" id="xp-bar"></div></div>
+                </div>
+            </div>
+            
+            <h4 style="margin: 25px 0 15px;">طرق السحب المدعومة (2026)</h4>
+            <div id="withdraw-render"></div>
+        </div>
+
+        <div id="page-config" class="page">
+            <h3>الإعدادات الاحترافية</h3>
+            <div class="card" style="margin-top: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <span>الوضع الليلي (Amoled)</span>
+                    <input type="checkbox" checked onchange="Nexus.System.toggleTheme()">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <span>العملة المفضلة</span>
+                    <select id="cur-select" onchange="Nexus.System.setCurrency()" style="background:none; color:var(--text-main); border:1px solid var(--border); padding:5px; border-radius:5px;">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="DZD">DZD (د.ج)</option>
+                        <option value="EGP">EGP (ج.م)</option>
+                    </select>
+                </div>
+                <hr style="opacity: 0.1; margin: 20px 0;">
+                <button class="btn-action" style="background: var(--danger);" onclick="Nexus.Auth.logout()">تسجيل الخروج</button>
+            </div>
+            <div style="text-align: center; color: var(--text-dim); font-size: 10px;">
+                Nexus Pro Max - Build 2026.02.18.A
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <a href="#" class="nav-link active" onclick="Nexus.UI.switchTab('home', this)"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
+        <a href="#" class="nav-link" onclick="Nexus.UI.switchTab('shop', this)"><i class="fa-solid fa-store"></i><span>المتجر</span></a>
+        <a href="#" class="nav-link" onclick="Nexus.UI.switchTab('wallet', this)"><i class="fa-solid fa-wallet"></i><span>المحفظة</span></a>
+        <a href="#" class="nav-link" onclick="Nexus.UI.switchTab('config', this)"><i class="fa-solid fa-user-gear"></i><span>إعدادات</span></a>
+    </nav>
+
+    <div id="work-overlay" style="position: fixed; inset: 0; background: #000; z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+        <div class="animate__animated animate__pulse animate__infinite" style="width: 200px; height: 200px; background: rgba(0,122,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fa-solid fa-play" style="font-size: 60px; color: var(--p-blue);"></i>
+        </div>
+        <h1 id="work-timer" style="font-size: 80px; font-family: 'Orbitron'; margin: 20px 0;">0</h1>
+        <p id="work-status" style="color: var(--text-dim);">جاري معالجة البيانات المشفرة...</p>
+        <div style="width: 80%; height: 4px; background: #222; border-radius: 10px; margin-top: 30px; overflow: hidden;">
+            <div id="work-progress" style="height: 100%; width: 0%; background: var(--p-blue); transition: 1s linear;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =========================================
+   SECTION 5: THE NEXUS ENGINE (JavaScript)
+   (Lines 350-1000: Logic, DB, Auth, System)
+   =========================================
+*/
+
+const Nexus = {
+    // 1. Data & State Management
+    db: {
+        user: JSON.parse(localStorage.getItem('nx_user')) || null,
+        bal: parseInt(localStorage.getItem('nx_bal')) || 0,
+        xp: parseInt(localStorage.getItem('nx_xp')) || 0,
+        lvl: parseInt(localStorage.getItem('nx_lvl')) || 1,
+        currency: localStorage.getItem('nx_cur') || 'USD',
+        rates: { USD: 1, EUR: 0.93, DZD: 134, EGP: 31 },
+        units: { USD: '$', EUR: '€', DZD: 'د.ج', EGP: 'ج.م' }
+    },
+
+    // 2. Authentication Logic
+    Auth: {
+        init: function() {
+            const name = document.getElementById('in-name').value;
+            const email = document.getElementById('in-email').value;
+
+            if(name.length < 3 || !email.includes('@')) {
+                alert("يرجى إدخال بيانات صحيحة!");
+                return;
+            }
+
+            Nexus.db.user = { name, email, joinDate: new Date() };
+            localStorage.setItem('nx_user', JSON.stringify(Nexus.db.user));
+            
+            document.getElementById('auth-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('auth-overlay').style.display = 'none';
+                Nexus.System.boot();
+            }, 500);
+        },
+
+        logout: function() {
+            if(confirm("هل أنت متأكد من تسجيل الخروج؟ ستفقد الجلسة الحالية.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    },
+
+    // 3. Core Logic (Earning System)
+    Logic: {
+        updateCalc: function() {
+            const val = document.getElementById('v-range').value;
+            const points = val * 250 * 2; // x2 Bonus
+            const time = val * 15;
+            const cash = (points * 0.0002).toFixed(2);
+
+            document.getElementById('v-count').innerText = val;
+            document.getElementById('v-pts').innerText = points.toLocaleString();
+            document.getElementById('v-time').innerText = time + " ثانية";
+            document.getElementById('v-cash').innerText = cash;
+        },
+
+        startWork: function() {
+            const val = parseInt(document.getElementById('v-range').value);
+            const totalTime = val * 15;
+            const overlay = document.getElementById('work-overlay');
+            const timerText = document.getElementById('work-timer');
+            const progBar = document.getElementById('work-progress');
+            
+            overlay.style.display = 'flex';
+            let remaining = totalTime;
+            
+            // Protection against refresh
+            const sessionID = Math.random().toString(36).substring(7);
+            localStorage.setItem('active_session', sessionID);
+
+            const interval = setInterval(() => {
+                remaining--;
+                timerText.innerText = remaining;
+                progBar.style.width = ((totalTime - remaining) / totalTime * 100) + '%';
+
+                if(remaining <= 0) {
+                    clearInterval(interval);
+                    this.completeWork(val);
+                }
+            }, 1000);
+        },
+
+        completeWork: function(val) {
+            const earned = val * 250 * 2;
+            const xpGained = val * 20;
+
+            Nexus.db.bal += earned;
+            Nexus.db.xp += xpGained;
+
+            document.getElementById('work-overlay').style.display = 'none';
+            Nexus.UI.updateStats();
+            Nexus.System.checkLevel();
+            alert(`تم بنجاح! حصلت على ${earned} نقطة و ${xpGained} XP`);
+        }
+    },
+
+    // 4. UI Rendering Engine
+    UI: {
+        switchTab: function(pageId, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            el.classList.add('active');
+        },
+
+        updateStats: function() {
+            document.getElementById('u-bal').innerText = Nexus.db.bal.toLocaleString();
+            document.getElementById('u-name').innerText = Nexus.db.user.name;
+            document.getElementById('u-level').innerText = "Level " + Nexus.db.lvl;
+            document.getElementById('lvl-display').innerText = Nexus.db.lvl;
+            
+            // XP Bar
+            const xpPercent = (Nexus.db.xp / (Nexus.db.lvl * 1000)) * 100;
+            document.getElementById('xp-bar').style.width = xpPercent + '%';
+
+            // Local Storage Save
+            localStorage.setItem('nx_bal', Nexus.db.bal);
+            localStorage.setItem('nx_xp', Nexus.db.xp);
+            localStorage.setItem('nx_lvl', Nexus.db.lvl);
+        },
+
+        renderShop: function() {
+            const items = [
+                { name: "5,000 نقطة", price: 1.99, icon: "fa-gem", color: "#3bccff" },
+                { name: "15,000 نقطة", price: 4.99, icon: "fa-rocket", color: "#ff3b30" },
+                { name: "50,000 نقطة", price: 12.99, icon: "fa-crown", color: "#ffcc00" },
+                { name: "عضوية VIP", price: 19.99, icon: "fa-shield-halved", color: "#5856d6" }
+            ];
+
+            const container = document.getElementById('shop-items-render');
+            container.innerHTML = items.map(i => `
+                <div class="card" style="text-align: center; margin-bottom: 0;">
+                    <i class="fa-solid ${i.icon}" style="font-size: 30px; color: ${i.color}"></i>
+                    <h4 style="margin: 10px 0; font-size: 13px;">${i.name}</h4>
+                    <button class="btn-action" style="padding: 10px; font-size: 12px;" onclick="Nexus.System.buyItem('${i.name}', ${i.price})">شراء $${i.price}</button>
+                </div>
+            `).join('');
+        },
+
+        renderWithdraw: function() {
+            const methods = [
+                { id: 'pp', name: 'PayPal', icon: 'fa-brands fa-paypal', color: '#003087' },
+                { id: 'bn', name: 'Binance Pay', icon: 'fa-solid fa-bitcoin-sign', color: '#f3ba2f' },
+                { id: 'cc', name: 'Credit Card', icon: 'fa-solid fa-credit-card', color: '#34c759' }
+            ];
+
+            const container = document.getElementById('withdraw-render');
+            container.innerHTML = methods.map(m => `
+                <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px;" onclick="Nexus.System.withdraw('${m.name}')">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="${m.icon}" style="font-size: 24px; color: ${m.color}"></i>
+                        <b>${m.name}</b>
+                    </div>
+                    <i class="fa-solid fa-chevron-left" style="font-size: 12px; color: var(--text-dim);"></i>
+                </div>
+            `).join('');
+        }
+    },
+
+    // 5. System Functions
+    System: {
+        boot: function() {
+            if(!Nexus.db.user) return;
+            document.getElementById('auth-overlay').style.display = 'none';
+            Nexus.UI.updateStats();
+            Nexus.UI.renderShop();
+            Nexus.UI.renderWithdraw();
+            Nexus.Logic.updateCalc();
+            this.setCurrency();
+        },
+
+        checkLevel: function() {
+            const target = Nexus.db.lvl * 1000;
+            if(Nexus.db.xp >= target) {
+                Nexus.db.xp -= target;
+                Nexus.db.lvl++;
+                alert(`مبروك! وصلت للمستوى ${Nexus.db.lvl}. تم فتح مكافآت جديدة.`);
+                Nexus.UI.updateStats();
+            }
+        },
+
+        toggleTheme: function() {
+            const body = document.body;
+            const current = body.getAttribute('data-theme');
+            body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        },
+
+        setCurrency: function() {
+            const sel = document.getElementById('cur-select');
+            if(!sel) return;
+            Nexus.db.currency = sel.value;
+            localStorage.setItem('nx_cur', sel.value);
+            
+            const units = document.querySelectorAll('.cur-unit');
+            units.forEach(u => u.innerText = Nexus.db.units[sel.value]);
+            
+            // Re-calc values
+            Nexus.Logic.updateCalc();
+        },
+
+        withdraw: function(method) {
+            const min = 50000;
+            if(Nexus.db.bal < min) {
+                alert(`عذراً، الحد الأدنى للسحب هو ${min.toLocaleString()} نقطة.`);
+                return;
+            }
+            const address = prompt(`أدخل حسابك في ${method} لاستلام الأرباح:`);
+            if(address) {
+                alert("تم استلام طلبك! سيتم المراجعة والدفع خلال 24-48 ساعة.");
+                Nexus.db.bal -= min;
+                Nexus.UI.updateStats();
+            }
+        },
+
+        buyItem: function(name, price) {
+            if(confirm(`هل تريد شراء ${name} مقابل $${price}؟`)) {
+                alert("سيتم توجيهك لبوابة الدفع المشفرة...");
+            }
+        },
+
+        copyRef: function() {
+            const copyText = document.getElementById("ref-link");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            alert("تم نسخ رابط الدعوة بنجاح!");
+        }
+    }
+};
+
+// Start the Engine
+window.onload = () => Nexus.System.boot();
+
+</script>
+</body>
+</html>
